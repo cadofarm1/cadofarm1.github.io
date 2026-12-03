@@ -180,7 +180,7 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
 <div class="sheet card" id="raptorSheet">
   <button class="x" data-close>✕</button>
   <div class="kick">草鴞棲架・自動相機</div><h2>棲架上的猛禽訪客</h2>
-  <div class="body" style="font-size:14px">為草鴞設置的棲架，白天也成了其他猛禽的休息站。架上的自動相機拍到這些訪客：</div>
+  <div class="body" style="font-size:14px">為草鴞設置的棲架，白天、夜晚都有猛禽來報到。架上的自動相機拍到這些訪客：</div>
   <div class="rtabs" id="rtabs"></div>
   <div class="rsp" id="rsp"></div>
 </div>
@@ -533,6 +533,12 @@ const perch=new THREE.Group();{const pm=M(0xd9d9d2,{metalness:.3,roughness:.5});
     const sh=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),k);sh.scale.set(.5,.8,1);sh.position.set(s*.33,.18,0);kite.add(sh);
     const e=new THREE.Mesh(new THREE.SphereGeometry(.04,6,6),new THREE.MeshBasicMaterial({color:0xc0392b}));e.position.set(s*.1,.47,.21);kite.add(e);});
   kite.position.set(.6,6.42,0);kite.scale.setScalar(1.3);perch.add(kite);perch.userData.kite=kite;
+  const sco=new THREE.Group();const br=M(0x9a8466),lt=M(0xcdbb98),ey=new THREE.MeshBasicMaterial({color:0xffc23a});
+  const sb=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),br);sb.scale.set(1,1.2,.95);sco.add(sb);
+  const sf=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),lt);sf.scale.set(1,.9,.4);sf.position.set(0,.2,.2);sco.add(sf);
+  [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),ey);e.position.set(s*.1,.24,.3);sco.add(e);
+    const ear=new THREE.Mesh(new THREE.ConeGeometry(.06,.16,5),br);ear.position.set(s*.15,.48,.02);ear.rotation.z=-s*.3;sco.add(ear);});
+  sco.position.set(-.5,6.42,0);sco.scale.setScalar(1.2);sco.visible=false;perch.add(sco);perch.userData.sco=sco;
   perch.position.set(OWL_C[0]+5,0,OWL_C[1]+1);perch.rotation.y=.3;perch.userData.hot='raptor';scene.add(perch);}
 const owl=new THREE.Group();const wings=[];{const tan=M(0xd7ad74,{roughness:.7}),white=M(0xf7efe2),blk=M(0x111111),wingM=M(0xc49656);
   const body=new THREE.Mesh(new THREE.SphereGeometry(.55,12,10),tan);body.scale.set(1,1.2,.9);owl.add(body);
@@ -616,10 +622,13 @@ $('buyBtn').onclick=openBuy;
 const RAPTORS=[
   {name:'黑翅鳶',sci:'Elanus caeruleus',desc:'紅眼睛、白身體、肩膀一塊黑色，是棲架上最常來的訪客。牠們常在田野上空定點振翅「懸停」，看準了再俯衝抓老鼠，是農田裡的捕鼠高手。11 月還拍到一對黑翅鳶在棲架上交配！',
    photos:[['p4','11/25 一對黑翅鳶在棲架上交配'],['p2','11/25 展翅停上棲架'],['p1','11/25 雨天在棲架上休息'],['p3','11/25 整理羽毛'],['p5','9/05 晴天停棲'],['p6','8/15 抓到蜥蜴在棲架上進食'],['p8','8/15 雨中降落'],['p9','8/15 展翅'],['p7','8/15 抖落雨水'],['p10','8/14 正面展翅']],
-   vids:[['v1','11/25 棲架上的黑翅鳶'],['v2','9/05 晴天停棲']]},
+   vids:[['v1','11/25 棲架上的黑翅鳶'],['v13','8/15 抓到獵物在棲架上進食'],['v11','8/15 雨天停棲張望'],['v12','8/15 降落後整理羽毛'],['v2','9/05 晴天停棲']]},
   {name:'鳳頭蒼鷹',sci:'Accipiter trivirgatus',desc:'臺灣常見的留鳥猛禽，成鳥屁股有一團蓬鬆的白色尾下覆羽，很好認；亞成鳥胸前是褐色縱紋、腹部有橫斑。牠們擅長在樹林間穿梭獵捕鳥類、鼠類和蜥蜴。',
    photos:[['p11','9/01 亞成鳥停在棲架上'],['p12','9/01 亞成鳥回頭張望']],
    vids:[['v3','8/02 成鳥（可見白色尾下覆羽）'],['v4','9/01 亞成鳥'],['v5','9/01 亞成鳥']]},
+  {name:'領角鴞',sci:'Otus lettia',desc:'夜晚的常客！臺灣平地很常見的小型貓頭鷹，頭上有兩撮耳羽、眼睛大大的。白天躲在樹上休息，晚上出來在果園、農地捕食老鼠和昆蟲。紅外線夜拍畫面是黑白的，可以看到牠在棲架上轉頭張望、整理羽毛。',
+   photos:[['p13','9/19 半夜兩點，瞪大眼睛看鏡頭'],['p14','11/28 凌晨在棲架上張望'],['p15','9/19 清晨四點停棲']],
+   vids:[['v10','9/19 02:02 正面看鏡頭'],['v6','11/15 22:20 整理羽毛'],['v7','11/28 01:23 轉頭張望'],['v8','11/28 01:11 停棲'],['v9','9/19 04:20 停棲']]},
 ];
 let rIdx=0;
 function renderRaptor(){document.querySelectorAll('#rtabs button').forEach((b,i)=>b.classList.toggle('on',i===rIdx));const r=RAPTORS[rIdx];
@@ -678,7 +687,7 @@ const SYSTEM=()=>`你是「酪梨奶油熊」，高雄旗山「卡多農場（Ca
 - 果園分兩區：包裝場對面的北區種加林一號、章安、紅心圓、大果哈斯；南區種麻豆二號、黑寶、黑金、厚兒、秋可。
 - 品種與產期（品種接力，整體從 7 月供應到隔年 2 月）：加林一號 7–8 月、章安 7–8 月、紅心圓 8–9 月、麻豆二號 8–9 月、黑寶 9–10 月、黑金 10–11 月、厚兒 11–12 月、秋可 12–1 月、大果哈斯 1–2 月。3–6 月是非產季。
 - 網頁目前顯示 ${month} 月，當季品種：${BLOCKS.filter((b,i)=>inSeason(i)).map(b=>b.v.name).join('、')||'無（非產季）'}。
-- 第一個取得「草鴞友善」標章的酪梨園：不用滅鼠劑、不用除草劑。草鴞巢箱在北區紅心圓旁。為草鴞設置的棲架上有自動相機，拍到黑翅鳶（常客，11 月還拍到一對在棲架上交配、8 月拍到牠抓蜥蜴進食）和鳳頭蒼鷹（成鳥與亞成鳥）來停棲。地圖上點「猛禽棲架」可以看照片和影片。
+- 第一個取得「草鴞友善」標章的酪梨園：不用滅鼠劑、不用除草劑。草鴞巢箱在北區紅心圓旁。為草鴞設置的棲架上有自動相機，拍到黑翅鳶（常客，11 月還拍到一對在棲架上交配、8 月拍到牠抓蜥蜴進食）和鳳頭蒼鷹（成鳥與亞成鳥）來停棲；夜晚則有領角鴞（小型貓頭鷹）常來，紅外線相機拍到牠在棲架上轉頭張望、整理羽毛。地圖上點「猛禽棲架」可以看照片和影片。
 - 北區紅心圓裡放了 6 箱蜜蜂，在酪梨樹間飛進飛出。
 - 取得產銷履歷 PLUS。
 - 智慧農業：土壤感測器搭配 GPS 天氣預報做智慧灌溉，土壤濕度低於門檻才澆水。卡多有一支 YouTube「智慧農業影片」，訪客問到智慧農業、灌溉或影片時可以推薦他們看（不用寫網址，系統會附上按鈕）。農場主人有電機與資訊背景。
@@ -733,6 +742,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   if(nf>.05&&anim){const a=ffG.attributes.position;for(let i=0;i<a.count;i++){const b=i*4;a.setXYZ(i,ffBase[b]+Math.sin(at*.7+ffBase[b+3])*.8,ffBase[b+1]+Math.sin(at*1.3+ffBase[b+3])*.5,ffBase[b+2]+Math.cos(at*.6+ffBase[b+3])*.8);}a.needsUpdate=true;}
   owl.visible=nf>.5;if(owl.visible){const a=at*.22;owl.position.set(Math.cos(a)*45-4,16+Math.sin(at*1.3)*1.2,Math.sin(a)*55-20);owl.rotation.set(0,-a,Math.sin(at*1.3)*.08);
     wings.forEach(({p,s})=>p.rotation.z=s*Math.sin(at*7)*.55);HOT.owl.v.copy(owl.position).y+=2.2;}else HOT.owl.v.set(OWL_C[0],9.5,OWL_C[1]);
+  perch.userData.kite.visible=nf<.5;perch.userData.sco.visible=nf>=.5;
   beePts.visible=nf<.5;if(beePts.visible&&anim)updBees(at);beeMat.opacity=1-nf*2;
   leds.forEach(l=>l.m.emissiveIntensity=.4+Math.max(0,Math.sin(at*3+l.p))*1.6);
   edu.userData.flag.rotation.y=Math.sin(at*3)*.25;
