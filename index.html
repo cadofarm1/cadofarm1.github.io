@@ -65,6 +65,20 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
 .shop b{display:block;font-family:"Noto Serif TC",serif;font-weight:900;font-size:16px}.shop small{display:block;font-size:12.5px;color:#7b8064}
 .shop em{margin-left:auto;font-style:normal;font-size:20px;color:#9a7a4a}
 .bub .shops{margin-top:8px}.bub .shop{margin-top:6px;padding:9px 10px}.bub .shop .i{width:34px;height:34px;font-size:19px}.bub .shop b{font-size:14px}
+/* raptor */
+.rtabs{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}.rtabs button{height:34px;padding:0 14px;border-radius:17px;border:1.5px solid #cdd5ae;background:#fffaf0;font-family:"Noto Serif TC",serif;font-weight:900;font-size:13.5px;color:var(--ink);cursor:pointer}.rtabs button.on{background:var(--dark);color:#fff8e6;border-color:var(--dark)}
+#raptorSheet{max-height:86vh;overflow-y:auto}
+.rsp h3{font-family:"Noto Serif TC",serif;font-size:19px;font-weight:900;color:var(--dark)}.rsp h3 i{font-style:italic;font-weight:500;font-size:12.5px;color:#8a8a6a;margin-left:6px;font-family:"Noto Sans TC",sans-serif}
+.rsp .d{font-size:14px;line-height:1.75;color:#4a503a;margin:6px 0 10px}
+.rsp .lab{font-size:12px;font-weight:700;color:#9a7a4a;letter-spacing:2px;margin:12px 0 6px}
+.gal{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.gal figure{flex:none;width:76%;max-width:300px;scroll-snap-align:start;margin:0}
+.gal img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;display:block;background:#ddd;cursor:zoom-in}
+.gal figcaption{font-size:12px;color:#6b705a;margin-top:4px;line-height:1.5}
+.vids{display:flex;flex-direction:column;gap:10px}
+.vids video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#222;display:block}
+.vids small{font-size:12px;color:#6b705a}
+#zoom{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:12px}#zoom.on{display:flex}#zoom img{max-width:100%;max-height:100%;border-radius:8px}
 /* video */
 .vtabs{display:flex;gap:6px;margin:0 0 10px}.vtabs button{height:34px;padding:0 14px;border-radius:17px;border:1.5px solid #cdd5ae;background:#fffaf0;font-family:"Noto Serif TC",serif;font-weight:900;font-size:13px;color:var(--ink);cursor:pointer}.vtabs button.on{background:var(--dark);color:#fff8e6;border-color:var(--dark)}
 #vid{width:100%;aspect-ratio:16/9;border-radius:14px;background:#222;display:block}
@@ -163,6 +177,14 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
   <div id="shopList"></div>
   <div class="body" style="font-size:12.5px;color:#8a8f78;margin-top:12px">商品、價格與出貨時間以各賣場頁面為準。</div>
 </div>
+<div class="sheet card" id="raptorSheet">
+  <button class="x" data-close>✕</button>
+  <div class="kick">草鴞棲架・自動相機</div><h2>棲架上的猛禽訪客</h2>
+  <div class="body" style="font-size:14px">為草鴞設置的棲架，白天也成了其他猛禽的休息站。架上的自動相機拍到這些訪客：</div>
+  <div class="rtabs" id="rtabs"></div>
+  <div class="rsp" id="rsp"></div>
+</div>
+<div id="zoom"><img alt=""></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -498,6 +520,20 @@ const owlHome=new THREE.Group();{
   const rf=new THREE.Mesh(new THREE.BoxGeometry(1.9,.15,1.8),M(0x5a3b22));rf.position.y=6.85;rf.rotation.x=.15;owlHome.add(rf);
   const hole=new THREE.Mesh(new THREE.CircleGeometry(.33,12),new THREE.MeshBasicMaterial({color:0x1a120a}));hole.position.set(0,6.1,.71);owlHome.add(hole);
   owlHome.position.set(OWL_C[0],0,OWL_C[1]);owlHome.rotation.y=.6;owlHome.userData.hot='owl';scene.add(owlHome);}
+const perch=new THREE.Group();{const pm=M(0xd9d9d2,{metalness:.3,roughness:.5});
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,6,8),pm);pole.position.y=3;pole.castShadow=true;perch.add(pole);
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.2,8),pm);bar.rotation.z=Math.PI/2;bar.position.y=6;bar.castShadow=true;perch.add(bar);
+  const cam=new THREE.Mesh(new THREE.BoxGeometry(.35,.45,.3),M(0x4a5a3a));cam.position.set(-1.05,5.75,0);perch.add(cam);
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(.09,12),new THREE.MeshBasicMaterial({color:0x111111}));lens.position.set(-1.05,5.8,.16);perch.add(lens);
+  // 黑翅鳶
+  const kite=new THREE.Group();const w=M(0xf4f4f0),g=M(0x9aa3a8),k=M(0x222222);
+  const kb=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),w);kb.scale.set(1,1.25,.9);kite.add(kb);
+  const kh=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),w);kh.position.set(0,.42,.05);kite.add(kh);
+  [-1,1].forEach(s=>{const wg=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),g);wg.scale.set(.45,1.1,1.3);wg.position.set(s*.25,.02,-.1);kite.add(wg);
+    const sh=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),k);sh.scale.set(.5,.8,1);sh.position.set(s*.33,.18,0);kite.add(sh);
+    const e=new THREE.Mesh(new THREE.SphereGeometry(.04,6,6),new THREE.MeshBasicMaterial({color:0xc0392b}));e.position.set(s*.1,.47,.21);kite.add(e);});
+  kite.position.set(.6,6.42,0);kite.scale.setScalar(1.3);perch.add(kite);perch.userData.kite=kite;
+  perch.position.set(OWL_C[0]+5,0,OWL_C[1]+1);perch.rotation.y=.3;perch.userData.hot='raptor';scene.add(perch);}
 const owl=new THREE.Group();const wings=[];{const tan=M(0xd7ad74,{roughness:.7}),white=M(0xf7efe2),blk=M(0x111111),wingM=M(0xc49656);
   const body=new THREE.Mesh(new THREE.SphereGeometry(.55,12,10),tan);body.scale.set(1,1.2,.9);owl.add(body);
   const face=new THREE.Mesh(new THREE.SphereGeometry(.44,12,10),white);face.scale.set(1,1.05,.35);face.position.set(0,.25,.42);owl.add(face);
@@ -523,6 +559,7 @@ const HOT={
   orchard:{cls:'area',name:'酪梨果園',pos:[-22,7,8],icon:'🥑',kick:'約 16 公頃',title:'酪梨果園',body:'約 <b>16 公頃</b>的酪梨園，分成兩區：包裝場對面的北區種<b>加林一號、章安、紅心圓、大果哈斯</b>；南區種<b>麻豆二號、黑寶、黑金、厚兒、秋可</b>。品種接力，從 <b>7 月供應到隔年 2 月</b>。<br><br>切換右下角月份，看看每個月哪些品種當季；點當季的果樹還能採一顆！'},
   shed:{cls:'area',name:'集貨包裝場',pos:[SHED_C[0],11,SHED_C[1]+2],icon:'📦',kick:'分級・包裝・出貨',title:'集貨包裝場',body:'酪梨<b>分級、包裝、出貨</b>的基地，宅配走黑貓冷凍，也能超商取貨。<br><br>旁邊規劃設置 <b>5 坪冷藏室</b>，之後再加冷凍庫。'},
   irrigation:{cls:'area',name:'智慧灌溉',pos:[TANK[0],7,TANK[1]],icon:'💧',kick:'土壤感測 × 天氣預報',title:'智慧灌溉',body:'每區果園都裝了<b>土壤感測器</b>，搭配 <b>GPS 天氣預報</b>決定什麼時候澆水。這裡是壤土到砂質壤土，濕度低於門檻才啟動灌溉，不浪費一滴水。<br><br>💡 綠燈閃閃 = 感測器正在回報資料。',link:{t:'▶ 看智慧農業影片',url:'https://www.youtube.com/watch?v=eBsngS6Fn5c'}},
+  raptor:{cls:'area',name:'猛禽棲架',pos:[OWL_C[0]+5,10,OWL_C[1]+1],icon:'🦅',kick:'自動相機紀錄',title:'棲架上的猛禽'},
   owl:{cls:'area',name:'草鴞棲地',pos:[OWL_C[0],9.5,OWL_C[1]],icon:'🦉',kick:'草鴞友善標章',title:'草鴞友善農場',body:'卡多是<b>第一個取得「草鴞友善」標章的酪梨園</b>：不用滅鼠劑、不用除草劑，讓草鴞和田裡的生物一起生活。<br><br>巢箱就在對面北區的紅心圓旁。草鴞白天休息，切到夜晚看看牠出來巡田！',act:{t:'切換到夜晚',f:()=>setNight(true)}},
   bees:{cls:'area',name:'蜂箱',pos:[HIVE_C[0],5.5,HIVE_C[1]],icon:'🐝',kick:'紅心圓',title:'6 箱蜜蜂',body:'北區紅心圓裡放了 <b>6 箱蜜蜂</b>，小蜜蜂每天在酪梨樹之間飛進飛出。<br><br>酪梨花需要昆蟲幫忙傳粉，蜜蜂是果園裡最勤勞的小幫手 🐝'},
   edu:{cls:'area',name:'食農教育區',pos:[EDU_C[0]-4,5.5,EDU_C[1]+3],icon:'🧑‍🌾',kick:'交流・體驗',title:'食農教育區',body:'這裡辦過許多場<b>食農教育與社區活動</b>，也和馬來西亞的酪梨農交流過。卡多農場也是<b>高雄型農大聯盟</b>的一員。'},
@@ -539,7 +576,7 @@ const labelsEl=$('labels');
 for(const k in HOT){const h=HOT[k];h.v=new THREE.Vector3(...h.pos);const b=document.createElement('button');b.className='hot '+h.cls;if(h.html)b.innerHTML=h.html;else b.textContent=h.name;
   if(k==='sign')b.style.visibility='hidden';if(h.deco)b.style.pointerEvents='none';else b.onclick=e=>{e.stopPropagation();openHot(k);};labelsEl.appendChild(b);h.el=b;}
 const fmtMonths=m=>!m?'待補':m.length>1?`${m[0]}–${m[m.length-1]} 月`:`${m[0]} 月`;
-function openHot(k){if(k==='bear'){openChat();return;}const h=HOT[k];let body=h.body,kick=h.kick;
+function openHot(k){if(k==='bear'){openChat();return;}if(k==='raptor'){openRaptor();return;}const h=HOT[k];let body=h.body,kick=h.kick;
   if(h.variety!=null){const b=BLOCKS[h.variety],on=inSeason(h.variety);kick='品種';
     body=`產期：<b>${fmtMonths(b.v.months)}</b><br>${!b.v.months?'產期資料整理中，敬請期待！':on?`現在 ${month} 月正當季！點這一區的果樹採一顆吧 🥑`:`${month} 月還不是它的產季，樹上正在養果中。`}`;}
   $('cKick').textContent=kick||'';$('cTitle').textContent=h.title;$('cBody').innerHTML=body;
@@ -547,12 +584,13 @@ function openHot(k){if(k==='bear'){openChat();return;}const h=HOT[k];let body=h.
   if(h.act){const b=document.createElement('button');b.className='btn';b.textContent=h.act.t;b.onclick=h.act.f;acts.appendChild(b);}
   if(h.link){const a=document.createElement('a');a.className='btn';a.style.cssText='display:inline-flex;align-items:center;text-decoration:none;background:#c0392b';a.href=h.link.url;a.target='_blank';a.rel='noopener';a.textContent=h.link.t;acts.appendChild(a);}
   if((h.variety!=null&&inSeason(h.variety))||k==='orchard'||k==='shed'||k==='sign'){const b=document.createElement('button');b.className='btn';b.style.background='#d98a3a';b.textContent='🛒 去買酪梨';b.onclick=openBuy;acts.appendChild(b);}
+  if(k==='owl'){const rb=document.createElement('button');rb.className='btn';rb.textContent='🦅 棲架上的猛禽';rb.onclick=openRaptor;acts.appendChild(rb);}
   const q=document.createElement('button');q.className='btn ghost';q.innerHTML='<i class="mi"></i>問熊熊更多';q.onclick=()=>{closeAll();openChat(`跟我多說一點「${h.title}」`);};acts.appendChild(q);
   closeAll();$('card').classList.add('open');setWalk(false);flyTo(h.v.clone().setY(Math.min(h.v.y,4)));}
-function closeAll(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));$('explore').classList.remove('open');try{$('vid').pause();}catch(e){}}
+function closeAll(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));$('explore').classList.remove('open');try{$('vid').pause();document.querySelectorAll('#rsp video').forEach(v=>v.pause());}catch(e){}}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
 
-const EXP=['sign','orchard','bees','shed','irrigation','edu','owl'];
+const EXP=['sign','orchard','bees','shed','irrigation','edu','owl','raptor'];
 EXP.forEach(k=>{const h=HOT[k];const b=document.createElement('button');b.innerHTML=`<span>${h.icon}</span>${h.title}`;b.onclick=()=>openHot(k);$('exList').appendChild(b);});
 {const b=document.createElement('button');b.innerHTML='<span>🎥</span>空拍影片';b.onclick=openVid;$('exList').appendChild(b);}
 {const l=document.createElement('a');l.href='https://www.youtube.com/watch?v=eBsngS6Fn5c';l.target='_blank';l.rel='noopener';l.innerHTML='<span>▶️</span>智慧農業影片';$('exList').appendChild(l);}
@@ -573,6 +611,23 @@ function openBuy(){closeAll();setWalk(false);const on=BLOCKS.filter((b,i)=>inSea
   $('buyNote').innerHTML=on.length?`${month} 月當季：<b>${on.join('、')}</b>，點下面的賣場就能下單 🥑`:`${month} 月是非產季，可以先到賣場看看冷凍酪梨塊等商品 🥑`;
   $('buySheet').classList.add('open');}
 $('buyBtn').onclick=openBuy;
+
+/* ---------- 棲架猛禽紀錄 ---------- */
+const RAPTORS=[
+  {name:'黑翅鳶',sci:'Elanus caeruleus',desc:'紅眼睛、白身體、肩膀一塊黑色，是棲架上最常來的訪客。牠們常在田野上空定點振翅「懸停」，看準了再俯衝抓老鼠，是農田裡的捕鼠高手。11 月還拍到一對黑翅鳶在棲架上交配！',
+   photos:[['p4','11/25 一對黑翅鳶在棲架上交配'],['p2','11/25 展翅停上棲架'],['p1','11/25 雨天在棲架上休息'],['p3','11/25 整理羽毛'],['p5','9/05 晴天停棲'],['p6','8/15 抓到蜥蜴在棲架上進食'],['p8','8/15 雨中降落'],['p9','8/15 展翅'],['p7','8/15 抖落雨水'],['p10','8/14 正面展翅']],
+   vids:[['v1','11/25 棲架上的黑翅鳶'],['v2','9/05 晴天停棲']]},
+  {name:'鳳頭蒼鷹',sci:'Accipiter trivirgatus',desc:'臺灣常見的留鳥猛禽，成鳥屁股有一團蓬鬆的白色尾下覆羽，很好認；亞成鳥胸前是褐色縱紋、腹部有橫斑。牠們擅長在樹林間穿梭獵捕鳥類、鼠類和蜥蜴。',
+   photos:[['p11','9/01 亞成鳥停在棲架上'],['p12','9/01 亞成鳥回頭張望']],
+   vids:[['v3','8/02 成鳥（可見白色尾下覆羽）'],['v4','9/01 亞成鳥'],['v5','9/01 亞成鳥']]},
+];
+let rIdx=0;
+function renderRaptor(){document.querySelectorAll('#rtabs button').forEach((b,i)=>b.classList.toggle('on',i===rIdx));const r=RAPTORS[rIdx];
+  $('rsp').innerHTML=`<h3>${r.name}<i>${r.sci}</i></h3><div class="d">${r.desc}</div><div class="lab">照片（左右滑動，點一下放大）</div><div class="gal">${r.photos.map(([f,c])=>`<figure><img src="raptor/${f}.jpg" loading="lazy" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('')}</div><div class="lab">影片</div><div class="vids">${r.vids.map(([f,c])=>`<div><video src="raptor/${f}.mp4" poster="raptor/${f}.jpg" controls playsinline muted preload="none"></video><small>${c}</small></div>`).join('')}</div>`;
+  $('rsp').querySelectorAll('.gal img').forEach(im=>im.onclick=()=>{$('zoom').querySelector('img').src=im.src;$('zoom').classList.add('on');});}
+RAPTORS.forEach((r,i)=>{const b=document.createElement('button');b.textContent=r.name;b.onclick=()=>{rIdx=i;renderRaptor();};$('rtabs').appendChild(b);});
+$('zoom').onclick=()=>$('zoom').classList.remove('on');
+function openRaptor(){closeAll();setWalk(false);renderRaptor();$('raptorSheet').classList.add('open');flyTo(new THREE.Vector3(OWL_C[0]+5,3,OWL_C[1]+1),30);}
 
 /* ---------- 月份 ---------- */
 function setMonth(m,announce=true){month=((m-1+12)%12)+1;$('mTxt').textContent=month+' 月';refreshFruit();
@@ -604,7 +659,7 @@ function harvest(ti,sx,sy){const t=trees[ti];if(!inSeason(t.b)){const v=BLOCKS[t
   if(count%10===0)toast(`採了 ${count} 顆！酪梨奶油熊幫你裝箱 📦`);}
 
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
-const pickables=[ocan,ofr,shed,edu,sign,bear,owlHome,owl,hives,...sensorGroups,...tankGroups];
+const pickables=[ocan,ofr,shed,edu,sign,bear,owlHome,owl,perch,hives,...sensorGroups,...tankGroups];
 renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;if(d>8||dt>500)return;
   closeAll();ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
@@ -623,7 +678,7 @@ const SYSTEM=()=>`你是「酪梨奶油熊」，高雄旗山「卡多農場（Ca
 - 果園分兩區：包裝場對面的北區種加林一號、章安、紅心圓、大果哈斯；南區種麻豆二號、黑寶、黑金、厚兒、秋可。
 - 品種與產期（品種接力，整體從 7 月供應到隔年 2 月）：加林一號 7–8 月、章安 7–8 月、紅心圓 8–9 月、麻豆二號 8–9 月、黑寶 9–10 月、黑金 10–11 月、厚兒 11–12 月、秋可 12–1 月、大果哈斯 1–2 月。3–6 月是非產季。
 - 網頁目前顯示 ${month} 月，當季品種：${BLOCKS.filter((b,i)=>inSeason(i)).map(b=>b.v.name).join('、')||'無（非產季）'}。
-- 第一個取得「草鴞友善」標章的酪梨園：不用滅鼠劑、不用除草劑。草鴞巢箱在北區紅心圓旁。
+- 第一個取得「草鴞友善」標章的酪梨園：不用滅鼠劑、不用除草劑。草鴞巢箱在北區紅心圓旁。為草鴞設置的棲架上有自動相機，拍到黑翅鳶（常客，11 月還拍到一對在棲架上交配、8 月拍到牠抓蜥蜴進食）和鳳頭蒼鷹（成鳥與亞成鳥）來停棲。地圖上點「猛禽棲架」可以看照片和影片。
 - 北區紅心圓裡放了 6 箱蜜蜂，在酪梨樹間飛進飛出。
 - 取得產銷履歷 PLUS。
 - 智慧農業：土壤感測器搭配 GPS 天氣預報做智慧灌溉，土壤濕度低於門檻才澆水。卡多有一支 YouTube「智慧農業影片」，訪客問到智慧農業、灌溉或影片時可以推薦他們看（不用寫網址，系統會附上按鈕）。農場主人有電機與資訊背景。
