@@ -159,6 +159,12 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
 .explore{right:auto!important;margin:0!important;width:min(300px,calc(100vw - 20px))!important;bottom:90px!important}
 .hint{bottom:94px!important}
 .cnt{bottom:92px!important}
+
+.vlist{display:flex;flex-direction:column;max-height:46vh;overflow-y:auto}
+.vlist button{display:flex;align-items:center;gap:10px;border:none;background:none;border-bottom:1px solid #ece4cc;padding:10px 6px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.vlist button b{font-family:"Noto Serif TC",serif;font-weight:900;font-size:14.5px;min-width:5.5em}
+.vlist button span{font-size:13px;color:#7b8064}
+.vlist button em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:var(--leaf);border-radius:9px;padding:2px 8px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -181,10 +187,10 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
 <div class="hint">🖐 拖拉旋轉，兩指縮放<br>🥑 有果實的樹，點一下就能採<br>地形依卡多空拍圖重建</div>
 <div class="cnt" id="cntBox">🥑 <span id="cnt">0</span></div>
 <div class="explore" id="explore"><div class="list" id="exList"></div></div>
-<div class="season" id="season"><div class="sh"><b>選擇月份</b><small>● 有品種當季</small></div><div class="chips" id="mChips"></div></div>
+<div class="season" id="season"><div class="sh"><b>品種產期表</b><small id="nowTxt"></small></div><div class="vlist" id="vList"></div></div>
 <nav class="dock">
   <button id="exHd"><span>🧭</span><small>農場導覽</small></button>
-  <button id="mBtn"><span id="mTxt">12 月</span><small>產季</small></button>
+  <button id="mBtn"><span>🥑</span><small>品種產期</small></button>
 </nav>
 <button class="buy3" id="buyBtn">🛒 買酪梨</button>
 
@@ -602,7 +608,7 @@ const ffG=new THREE.BufferGeometry(),ffBase=[];{const pts=[];for(let i=0;i<140;i
 /* ---------- 標籤與介紹 ---------- */
 const HOT={
   sign:{cls:'area',name:'卡多農場',pos:[PATH_X-4,6,NORTH_Z-1.2],icon:'🏷️',kick:'品牌',title:'卡多農場 Cado',body:'「卡多」取自 Avoc<b>ado</b> 的最後四個字母，也有「卡在樹上多一點」的意思。<br>品牌核心：<b>智慧・任性・永續・安心</b>，並取得<b>產銷履歷 PLUS</b>。'},
-  orchard:{cls:'area',name:'酪梨果園',pos:[-22,7,8],icon:'🥑',kick:'約 16 公頃',title:'酪梨果園',body:'約 <b>16 公頃</b>的酪梨園，分成兩區：包裝場對面的北區種<b>加林一號、章安、紅心圓、大果哈斯</b>；南區種<b>麻豆二號、黑寶、黑金、厚兒、秋可</b>。品種接力，從 <b>7 月供應到隔年 2 月</b>。<br><br>點下方的產季月曆，看看每個月哪些品種當季；點當季的果樹還能採一顆！'},
+  orchard:{cls:'area',name:'酪梨果園',pos:[-22,7,8],icon:'🥑',kick:'約 16 公頃',title:'酪梨果園',body:'約 <b>16 公頃</b>的酪梨園，分成兩區：包裝場對面的北區種<b>加林一號、章安、紅心圓、大果哈斯</b>；南區種<b>麻豆二號、黑寶、黑金、厚兒、秋可</b>。品種接力，從 <b>7 月供應到隔年 2 月</b>。<br><br>現在當季的果樹會掛滿果實，點一下就能採一顆！各品種的產期，可以看左下角的「品種產期」。'},
   shed:{cls:'area',name:'集貨包裝場',pos:[SHED_C[0],11,SHED_C[1]+2],icon:'📦',kick:'分級・包裝・出貨',title:'集貨包裝場',body:'酪梨<b>分級、包裝、出貨</b>的基地，宅配走黑貓冷凍，也能超商取貨。<br><br>旁邊規劃設置 <b>5 坪冷藏室</b>，之後再加冷凍庫。'},
   irrigation:{cls:'area',name:'智慧灌溉',pos:[TANK[0],7,TANK[1]],icon:'💧',kick:'土壤感測 × 天氣預報',title:'智慧灌溉',body:'每區果園都裝了<b>土壤感測器</b>，搭配 <b>GPS 天氣預報</b>決定什麼時候澆水。這裡是壤土到砂質壤土，濕度低於門檻才啟動灌溉，不浪費一滴水。<br><br>💡 綠燈閃閃 = 感測器正在回報資料。',link:{t:'▶ 看智慧農業影片',url:'https://www.youtube.com/watch?v=eBsngS6Fn5c'}},
   raptor:{cls:'area',name:'猛禽棲架',pos:[OWL_C[0]+5,10,OWL_C[1]+1],icon:'🦅',kick:'自動相機紀錄',title:'棲架上的猛禽'},
@@ -679,14 +685,14 @@ $('zoom').onclick=()=>$('zoom').classList.remove('on');
 function openRaptor(){closeAll();setWalk(false);renderRaptor();$('raptorSheet').classList.add('open');flyTo(new THREE.Vector3(OWL_C[0]+5,3,OWL_C[1]+1),30);}
 
 /* ---------- 月份 ---------- */
-function setMonth(m,announce=true){month=((m-1+12)%12)+1;$('mTxt').textContent=month+' 月';refreshFruit();if(typeof paintChips==='function')paintChips();
+function setMonth(m,announce=true){month=((m-1+12)%12)+1;refreshFruit();
   BLOCKS.forEach((b,i)=>HOT['v'+i].el.classList.toggle('off',!!b.v.months&&!inSeason(i)));
   if(announce){const on=BLOCKS.filter((b,i)=>inSeason(i)).map(b=>b.v.name);
     toast(on.length?`${month} 月當季：<b>${on.join('、')}</b>`:`${month} 月非產季<br>果樹正在養精蓄銳 🌱`);}}
-{const mc=$('mChips');for(let k=1;k<=12;k++){const b=document.createElement('button');b.textContent=k;b.dataset.m=k;b.onclick=()=>{setMonth(k);$('season').classList.remove('open');$('mBtn').classList.remove('on');};mc.appendChild(b);}}
 $('mBtn').onclick=()=>{const o=!$('season').classList.contains('open');closeAll();$('season').classList.toggle('open',o);$('mBtn').classList.toggle('on',o);};
-function paintChips(){const sv=month;document.querySelectorAll('#mChips button').forEach(b=>{const m=+b.dataset.m;month=m;b.classList.toggle('in',BLOCKS.some((x,i)=>!!x.v.months&&inSeason(i)));month=sv;b.classList.toggle('on',m===sv);});}
-setMonth(new Date().getMonth()+1,false);
+function renderVList(){$('nowTxt').textContent=`現在 ${month} 月`;$('vList').innerHTML='';BLOCKS.forEach((b,i)=>{const r=document.createElement('button');const on=inSeason(i);
+  r.innerHTML=`<b>${b.v.name}</b><span>${fmtMonths(b.v.months)}</span>${on?'<em>當季</em>':''}`;r.onclick=()=>openHot('v'+i);$('vList').appendChild(r);});}
+setMonth(new Date().getMonth()+1,false);renderVList();
 
 /* ---------- 動態 / 夜晚 / 散步 ---------- */
 let anim=true,nightT=0,nf=0,walk=false;
@@ -720,7 +726,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const d=Mat
 /* ---------- AI 熊熊 ---------- */
 const SYSTEM=()=>`你是「酪梨奶油熊」，高雄旗山「卡多農場（Cado）」的吉祥物兼 AI 導覽員，住在「AI 卡多農場島」這個 3D 互動地景網頁裡。
 用繁體中文、親切活潑的台灣口吻回答訪客，每次 2–4 句，可以偶爾用 🥑🦉 等表情。
-只根據下面的農場資料回答；資料沒有的（價格、地址、電話、營業時間、活動日期等）就老實說不確定，請訪客私訊卡多酪梨農場 Facebook 粉專詢問。不要編造。可以邀請訪客點地圖上的標籤、點產季月曆、或點當季果樹採酪梨。
+只根據下面的農場資料回答；資料沒有的（價格、地址、電話、營業時間、活動日期等）就老實說不確定，請訪客私訊卡多酪梨農場 Facebook 粉專詢問。不要編造。可以邀請訪客點地圖上的標籤、看品種產期、或點當季果樹採酪梨。
 【農場資料】
 - 位在高雄市旗山區東興巷口，約 16 公頃的酪梨園，由第一代青農經營，介紹自己是全台單一最大的酪梨農場。周邊有許多水蓮田。
 - 品牌名「卡多 Cado」取自 Avocado 的最後四個字母，也有「卡在樹上多一點」的意思。品牌核心價值：智慧、任性、永續、安心。
@@ -736,7 +742,7 @@ const SYSTEM=()=>`你是「酪梨奶油熊」，高雄旗山「卡多農場（Ca
 - 舉辦過食農教育與社區活動，曾和馬來西亞酪梨農交流；是高雄型農大聯盟成員。`;
 const FALLBACK=[
   [/卡多|名字|意思|cado/i,'「卡多」取自 Avocado 的最後四個字母 Cado，也有「卡在樹上多一點」的意思 🥑 我們的核心是智慧、任性、永續、安心！'],
-  [/什麼時候|季節|產季|幾月|月份|當季/,'卡多的酪梨品種接力，從 7 月一路供應到隔年 2 月！點下方的產季月曆，就能看到每個月當季的品種 🥑'],
+  [/什麼時候|季節|產季|幾月|月份|當季/,'卡多的酪梨品種接力，從 7 月一路供應到隔年 2 月！左下角的「品種產期」可以查每個品種的產期 🥑'],
   [/草鴞|貓頭鷹|owl|友善/i,'卡多是第一個拿到「草鴞友善」標章的酪梨園！不用滅鼠劑、不用除草劑，讓草鴞安心在田裡生活 🦉'],
   [/買|訂|宅配|價格|多少錢|超商/,'可以到卡多的黑貓官方賣場、蝦皮購物下單，或私訊 Facebook 粉專喔！按鈕就在下面 📦'],
   [/品種/,'我們種了加林一號、章安、紅心圓、大果哈斯、麻豆二號、黑寶、黑金、厚兒、秋可，7 月到隔年 2 月輪流登場 🥑'],
