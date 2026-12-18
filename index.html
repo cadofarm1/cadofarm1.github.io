@@ -209,6 +209,14 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
 .credit2.open a{max-width:160px;opacity:1}
 .credit2.open #credX{display:block}
 .credit2.open #credT{padding-right:0}
+
+.credit2{top:10px!important;left:10px!important;flex-direction:column;align-items:stretch!important;gap:0!important;max-width:none!important;z-index:8!important}
+.credit2 button{padding:7px 10px!important;display:flex;align-items:center;gap:4px}
+.credit2 button i{font-style:normal;font-size:10px;color:#9a8a50;transition:transform .25s}
+.credit2.open button i{transform:rotate(180deg)}
+.credit2 a{max-width:none!important;max-height:0;padding:0 10px;transition:max-height .25s,opacity .25s,padding .25s!important;border-top:1px solid transparent}
+.credit2.open a{max-height:40px;padding:6px 10px 7px;border-top-color:#eee5c8}
+.hint{top:78px!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -237,7 +245,7 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
   <a id="locBtn" href="https://maps.app.goo.gl/1mgsMrGpbE7HrFYw6?g_st=ic" target="_blank" rel="noopener"><span>📍</span>農場定位</a>
   <button id="buyBtn" class="bbuy"><span>🛒</span>買酪梨</button>
 </nav>
-<div class="credit2 open" id="cred"><button id="credT">🐔 靈感來源</button><a href="https://yoguo.tw/island/" target="_blank" rel="noopener">來自<b>正豐農場</b> ↗</a><button id="credX" aria-label="收合">‹</button></div>
+<div class="credit2 open" id="cred"><button id="credT">🐔 靈感來源 <i>▾</i></button><a href="https://yoguo.tw/island/" target="_blank" rel="noopener">來自<b>正豐農場</b> ↗</a></div>
 
 <div class="sheet card" id="card">
   <button class="x" data-close>✕</button>
@@ -738,7 +746,7 @@ function openBuy(){closeAll();setWalk(false);const on=BLOCKS.filter((b,i)=>inSea
   $('buyNote').innerHTML=on.length?`${month} 月當季：<b>${on.join('、')}</b>，點下面的賣場就能下單 🥑`:`${month} 月是非產季，可以先到賣場看看冷凍酪梨塊等商品 🥑`;
   $('buySheet').classList.add('open');}
 $('buyBtn').onclick=openBuy;
-$('credT').onclick=()=>$('cred').classList.toggle('open');$('credX').onclick=()=>$('cred').classList.remove('open');
+$('credT').onclick=()=>$('cred').classList.toggle('open');
 
 /* ---------- 棲架猛禽紀錄 ---------- */
 const RAPTORS=[
