@@ -125,7 +125,7 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
 .logo .lic{width:34px;height:34px}.logo .lwd{height:30px}.seg button{padding:0 8px;font-size:12.5px;height:34px}.logo{padding:7px 11px 7px 8px;gap:7px;border-radius:18px}.logo b{font-size:16px;letter-spacing:1px}.logo small{display:none}.logo svg{width:32px;height:32px}.tag{font-size:11px;padding:5px 10px;letter-spacing:.5px}.walk{padding:5px 10px 5px 5px;gap:6px}.walk .av{width:32px;height:32px;font-size:19px;border-radius:9px}.walk b{font-size:12.5px}.walk small{font-size:11px}.hint{font-size:11px;bottom:80px;max-width:55vw}.explore{width:44vw}.month .m{min-width:64px;font-size:17px}.month button{width:34px}.ai{font-size:13.5px;padding:0 13px}}
 
 /* v2 layout: bottom dock + season calendar */
-.hint{bottom:168px!important}
+.hint{bottom:168px!important;line-height:1.6}
 .cnt{bottom:168px!important}
 .dock{position:fixed;left:10px;right:10px;bottom:12px;z-index:7;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--cream);border-radius:24px;padding:6px;box-shadow:0 6px 22px rgba(50,60,30,.18);max-width:520px;margin:0 auto}
 .dock button{border:none;background:none;border-radius:18px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-family:inherit;color:var(--ink)}
@@ -163,10 +163,10 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
   <a class="credit" href="https://yoguo.tw/island/" target="_blank" rel="noopener">靈感來自 <b>正豐農場・酪梨小鎮</b> ↗</a>
 </div>
 <div class="tr">
-  <div class="seg"><button id="animBtn">動態開</button><button id="dnBtn">夜晚</button><button id="homeBtn">回到農場</button></div>
+  <div class="seg"><button id="animBtn">⏸ 暫停</button><button id="dnBtn">夜晚</button><button id="homeBtn">全景</button></div>
 </div>
 
-<div class="hint">拖曳看四周・點當季果樹採酪梨<br>依衛星圖示意・比例非實際</div>
+<div class="hint">🖐 拖拉旋轉，兩指縮放<br>🥑 有果實的樹，點一下就能採<br>地形依卡多空拍圖重建</div>
 <div class="cnt" id="cntBox">🥑 <span id="cnt">0</span></div>
 <div class="explore" id="explore"><div class="list" id="exList"></div></div>
 <div class="season"><div class="sh"><b>產季月曆</b><span id="mTxt">11 月</span><small>● 有品種當季</small></div><div class="chips" id="mChips"></div></div>
@@ -678,11 +678,11 @@ setMonth(new Date().getMonth()+1,false);
 
 /* ---------- 動態 / 夜晚 / 散步 ---------- */
 let anim=true,nightT=0,nf=0,walk=false;
-$('animBtn').onclick=()=>{anim=!anim;$('animBtn').textContent=anim?'動態開':'動態關';if(!anim)controls.autoRotate=false;};
+$('animBtn').onclick=()=>{anim=!anim;$('animBtn').textContent=anim?'⏸ 暫停':'▶ 播放';if(!anim)controls.autoRotate=false;};
 function setNight(on){nightT=on?1:0;$('dnBtn').textContent=on?'白天':'夜晚';toast(on?'夜晚降臨，草鴞出來巡田了 🦉':'早安！酪梨們在曬太陽 ☀️');}
 $('dnBtn').onclick=()=>setNight(!nightT);
 function setWalk(on){walk=on;$('walkBtn').classList.toggle('on',on);$('walkBtn').querySelector('small').textContent=on?'巡園中・點我停':'跟熊熊巡園';
-  if(on){closeAll();if(!anim){anim=true;$('animBtn').textContent='動態開';}flyTo(bear.position.clone().setY(2),24);toast('跟著酪梨奶油熊巡果園 🐾');}}
+  if(on){closeAll();if(!anim){anim=true;$('animBtn').textContent='⏸ 暫停';}flyTo(bear.position.clone().setY(2),24);toast('跟著酪梨奶油熊巡果園 🐾');}}
 $('walkBtn').onclick=()=>setWalk(!walk);
 
 /* ---------- 採酪梨 ---------- */
