@@ -198,6 +198,9 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
 .shop{border-radius:8px!important}
 .sheet{border-radius:10px 10px 0 0!important}
 .toast{border-radius:6px!important}
+
+.credit2{left:10px!important;top:92px;bottom:auto!important;transform:none!important;white-space:normal!important;max-width:min(240px,62vw);line-height:1.55;padding:6px 9px!important;border-radius:6px!important;border:none!important;border-left:3px solid #c9a227!important;box-shadow:0 3px 10px rgba(40,50,20,.15);font-weight:600!important}
+.credit2 b{color:#2f5a2a}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -223,17 +226,11 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
 <nav class="bar">
   <button id="exHd"><span>🧭</span>農場導覽</button>
   <button id="mBtn"><span>🥑</span>品種產期</button>
-  <button id="zfBtn"><span>🐔</span>靈感來源</button>
+  <a id="locBtn" href="https://www.google.com/maps/search/?api=1&query=%E9%AB%98%E9%9B%84%E5%B8%82%E6%97%97%E5%B1%B1%E5%8D%80%E5%92%8C%E6%AD%A3%E8%A1%9789%E8%99%9F" target="_blank" rel="noopener"><span>📍</span>農場定位</a>
   <button id="buyBtn" class="bbuy"><span>🛒</span>買酪梨</button>
 </nav>
-<a class="credit2" href="https://yoguo.tw/island/" target="_blank" rel="noopener">靈感來自 正豐農場・酪梨小鎮 ↗</a>
+<a class="credit2" href="https://yoguo.tw/island/" target="_blank" rel="noopener">卡多農場島是我們用自家空拍做的 3D 草鴞生態地景，月份產季的設計借鑑自台南<b>正豐農場「酪梨小鎮」</b> ↗</a>
 
-<div class="sheet" id="zfSheet">
-  <button class="x" data-close>✕</button>
-  <h3 style="font-family:'Noto Serif TC',serif;font-weight:900;font-size:19px;margin:2px 0 10px">靈感來源</h3>
-  <p style="font-size:14.5px;line-height:1.8;color:#3a4528">卡多農場島是我們用自家空拍做的 3D 草鴞生態地景，<b>月份產季</b>的設計借鑑自台南<b>正豐農場「酪梨小鎮」</b>，謝謝正豐的啟發 🥑</p>
-  <a class="btn" href="https://yoguo.tw/island/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;margin-top:14px;text-decoration:none">前往 正豐農場・酪梨小鎮 ↗</a>
-</div>
 <div class="sheet card" id="card">
   <button class="x" data-close>✕</button>
   <div class="kick" id="cKick"></div>
@@ -703,7 +700,6 @@ function openBuy(){closeAll();setWalk(false);const on=BLOCKS.filter((b,i)=>inSea
   $('buyNote').innerHTML=on.length?`${month} 月當季：<b>${on.join('、')}</b>，點下面的賣場就能下單 🥑`:`${month} 月是非產季，可以先到賣場看看冷凍酪梨塊等商品 🥑`;
   $('buySheet').classList.add('open');}
 $('buyBtn').onclick=openBuy;
-$('zfBtn').onclick=()=>{closeAll();$('zfSheet').classList.add('open');};
 
 /* ---------- 棲架猛禽紀錄 ---------- */
 const RAPTORS=[
