@@ -201,6 +201,14 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
 
 .credit2{left:10px!important;top:92px;bottom:auto!important;transform:none!important;white-space:normal!important;max-width:min(240px,62vw);line-height:1.55;padding:6px 9px!important;border-radius:6px!important;border:none!important;border-left:3px solid #c9a227!important;box-shadow:0 3px 10px rgba(40,50,20,.15);font-weight:600!important}
 .credit2 b{color:#2f5a2a}
+
+.credit2{display:flex!important;align-items:center;gap:6px;padding:0!important;overflow:hidden}
+.credit2 button{border:none;background:none;font-family:inherit;font-size:12px;font-weight:700;color:#2f3a1f;cursor:pointer;padding:6px 4px 6px 9px;white-space:nowrap}
+.credit2 a{color:#2f3a1f;text-decoration:none;font-size:12px;white-space:nowrap;max-width:0;opacity:0;transition:max-width .3s,opacity .3s;overflow:hidden}
+.credit2 #credX{display:none;padding:6px 9px 6px 2px;font-size:15px;color:#9a8a50}
+.credit2.open a{max-width:160px;opacity:1}
+.credit2.open #credX{display:block}
+.credit2.open #credT{padding-right:0}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -229,7 +237,7 @@ html,body{height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-
   <a id="locBtn" href="https://maps.app.goo.gl/1mgsMrGpbE7HrFYw6?g_st=ic" target="_blank" rel="noopener"><span>📍</span>農場定位</a>
   <button id="buyBtn" class="bbuy"><span>🛒</span>買酪梨</button>
 </nav>
-<a class="credit2" href="https://yoguo.tw/island/" target="_blank" rel="noopener">靈感來源：來自<b>正豐農場</b> ↗</a>
+<div class="credit2 open" id="cred"><button id="credT">🐔 靈感來源</button><a href="https://yoguo.tw/island/" target="_blank" rel="noopener">來自<b>正豐農場</b> ↗</a><button id="credX" aria-label="收合">‹</button></div>
 
 <div class="sheet card" id="card">
   <button class="x" data-close>✕</button>
@@ -630,6 +638,36 @@ const owl=new THREE.Group();const wings=[];{const tan=M(0xd7ad74,{roughness:.7})
     const p=new THREE.Group();p.position.set(s*.45,.15,0);const w=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),wingM);w.scale.set(1.7,.18,.75);w.position.set(s*.75,0,0);p.add(w);owl.add(p);wings.push({p,s});});
   owl.scale.setScalar(1.8);owl.visible=false;owl.userData.hot='owl';scene.add(owl);}
 
+
+/* ---------- 飛行猛禽（黑翅鳶白天、領角鴞夜晚）---------- */
+function makeFlyer(bodyC,wingC,headC,eyeC,tipC){const g=new THREE.Group(),fw=[];
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.4,12,10),M(bodyC));body.scale.set(.8,.75,1.35);g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.26,12,10),M(headC));head.position.set(0,.12,.55);g.add(head);
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(.22,.6,6),M(wingC));tail.rotation.x=-Math.PI/2;tail.scale.set(1,1,.35);tail.position.set(0,0,-.75);g.add(tail);
+  [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.05,6,6),new THREE.MeshBasicMaterial({color:eyeC}));e.position.set(s*.1,.18,.76);g.add(e);
+    const pv=new THREE.Group();pv.position.set(s*.25,.08,0);
+    const w=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),M(wingC));w.scale.set(1.9,.12,.7);w.position.set(s*.9,0,0);pv.add(w);
+    if(tipC!=null){const t=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),M(tipC));t.scale.set(1.4,.14,.9);t.position.set(s*.35,.03,.05);pv.add(t);}
+    g.add(pv);fw.push({pv,s});});
+  g.scale.setScalar(1.5);g.visible=false;g.userData.hot='raptor';scene.add(g);return {g,fw};}
+const flyKite=makeFlyer(0xf4f4f0,0x9aa3a8,0xf4f4f0,0xc0392b,0x222222);
+const flySco=makeFlyer(0x9a8466,0x8a7458,0xa58d6c,0xffc23a,null);
+const _pw=new THREE.Vector3();
+function flyCycle(f,perched,at,T,off,R,H,hover){perch.updateMatrixWorld();perched.getWorldPosition(_pw);
+  const ph=((at+off)%T)/T,start=.3;
+  if(ph<start){f.g.visible=false;return true;}
+  let u=(ph-start)/(1-start);
+  // 黑翅鳶：中段放慢，像定點懸停
+  if(hover)u=u<.4?u/.4*.45:u<.6?.45+(u-.4)/.2*.1:.55+(u-.6)/.4*.45;
+  const a=u*Math.PI*2,dir=perch.rotation.y+1.2;
+  const lx=R*(1-Math.cos(a)),lz=R*Math.sin(a)*1.25;
+  const x=_pw.x+lx*Math.cos(dir)-lz*Math.sin(dir),z=_pw.z+lx*Math.sin(dir)+lz*Math.cos(dir);
+  const y=_pw.y+Math.sin(Math.PI*u)*H;
+  const dx=x-f.g.position.x,dz=z-f.g.position.z;
+  f.g.position.set(x,y,z);if(dx*dx+dz*dz>1e-6)f.g.rotation.y=Math.atan2(dx,dz);
+  f.g.rotation.z=Math.sin(a)*.18;f.g.visible=true;
+  const fast=hover&&u>.45&&u<.55?16:6;f.fw.forEach(({pv,s})=>pv.rotation.z=s*Math.sin(at*fast)*.6);
+  return false;}
 /* ---------- 雲、月、星、螢火蟲 ---------- */
 const cloudMat=M(0xffffff,{transparent:true,opacity:.9,roughness:1});const clouds=[];
 for(let i=0;i<9;i++){const c=new THREE.Group();const n=3+Math.floor(rand()*3);for(let k=0;k<n;k++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(4+rand()*3,1),cloudMat);s.scale.y=.55;s.position.set(k*5-n*2.5,rand()*2,rand()*4);c.add(s);}
@@ -700,6 +738,7 @@ function openBuy(){closeAll();setWalk(false);const on=BLOCKS.filter((b,i)=>inSea
   $('buyNote').innerHTML=on.length?`${month} 月當季：<b>${on.join('、')}</b>，點下面的賣場就能下單 🥑`:`${month} 月是非產季，可以先到賣場看看冷凍酪梨塊等商品 🥑`;
   $('buySheet').classList.add('open');}
 $('buyBtn').onclick=openBuy;
+$('credT').onclick=()=>$('cred').classList.toggle('open');$('credX').onclick=()=>$('cred').classList.remove('open');
 
 /* ---------- 棲架猛禽紀錄 ---------- */
 const RAPTORS=[
@@ -823,9 +862,9 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   starMat.opacity=nf;moon.material.opacity=nf;cloudMat.opacity=.9-nf*.75;windowMats.forEach(m=>m.emissiveIntensity=nf*1.6);
   ffMat.opacity=nf*(.75+Math.sin(at*3)*.25);
   if(nf>.05&&anim){const a=ffG.attributes.position;for(let i=0;i<a.count;i++){const b=i*4;a.setXYZ(i,ffBase[b]+Math.sin(at*.7+ffBase[b+3])*.8,ffBase[b+1]+Math.sin(at*1.3+ffBase[b+3])*.5,ffBase[b+2]+Math.cos(at*.6+ffBase[b+3])*.8);}a.needsUpdate=true;}
-  owl.visible=nf>.5;if(owl.visible){const a=at*.22;owl.position.set(Math.cos(a)*45-4,16+Math.sin(at*1.3)*1.2,Math.sin(a)*55-20);owl.rotation.set(0,-a,Math.sin(at*1.3)*.08);
+  owl.visible=true;if(owl.visible){const a=at*.22;owl.position.set(Math.cos(a)*45-4,16+Math.sin(at*1.3)*1.2,Math.sin(a)*55-20);owl.rotation.set(0,-a,Math.sin(at*1.3)*.08);
     wings.forEach(({p,s})=>p.rotation.z=s*Math.sin(at*7)*.55);HOT.owl.v.copy(owl.position).y+=2.2;}else HOT.owl.v.set(OWL_C[0],9.5,OWL_C[1]);
-  perch.userData.kite.visible=nf<.5;perch.userData.sco.visible=nf>=.5;
+  {const day=nf<.5;const kOn=day&&flyCycle(flyKite,perch.userData.kite,at,30,0,22,14,true);const sOn=!day&&flyCycle(flySco,perch.userData.sco,at,26,8,18,10,false);if(!day)flyKite.g.visible=false;if(day)flySco.g.visible=false;perch.userData.kite.visible=day&&kOn;perch.userData.sco.visible=!day&&sOn;}
   beePts.visible=nf<.5;if(beePts.visible&&anim)updBees(at);beeMat.opacity=1-nf*2;
   leds.forEach(l=>l.m.emissiveIntensity=.4+Math.max(0,Math.sin(at*3+l.p))*1.6);
   edu.userData.flag.rotation.y=Math.sin(at*3)*.25;
